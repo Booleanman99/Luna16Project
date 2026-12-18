@@ -15,7 +15,6 @@ C:.
 │   requirements.txt
 │   RunLunaPipeline.py
 │   structure.txt
-│   TEST.py
 │   
 ├───dataset
 │   │   annotations.csv
