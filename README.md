@@ -31,12 +31,23 @@ Lung cancer is the leading cause of cancer-related death worldwide. Early detect
 
 ### Performance Metrics
 
-| Metric | Value |
-|--------|-------|
-| Mean Average Precision (mAP) | 0.2487 |
-| Mean Dice Coefficient | 0.9859 |
-| Mean ROC-AUC | 0.6722 |
-| Test Images | 77 |
+Recorded outputs. The Mask R-CNN figures were computed on the first 10 of the 77 test images
+(`Luna_Inference.ipynb`, `limit = 10`); the U-Net figures on 388 validation slices with a
+non-empty ground-truth mask (`Unet/Unet_inference.ipynb`).
+
+| Model | Metric | Value |
+|-------|--------|-------|
+| Mask R-CNN | Mean AP @ IoU 0.50-0.95 (10 images) | 0.2487 |
+| U-Net | Mean Dice (388 slices) | 0.0057 |
+| U-Net | Mean IoU (388 slices) | 0.0029 |
+| U-Net | Mean pixel ROC-AUC (388 slices) | 0.5707 |
+
+The Mask R-CNN Dice (0.9859) and ROC-AUC (0.6722) previously listed here were wrong:
+`scipy.spatial.distance.dice` returns a dissimilarity (0 for identical masks), and both metrics
+were applied to an argmax over instance masks rather than a binary mask. The code is fixed
+(Dice on the union of instance masks), but the notebook has not been re-run, because the
+dataset and trained weights are not in this repository, so no corrected Mask R-CNN Dice is
+available yet. The U-Net Dice above indicates that segmentation overlap was very low.
 
 ## Report Location
 
@@ -107,7 +118,7 @@ Run the `Luna_Inference.ipynb` notebook for model inference and visualization.
 
 1. **Data Preprocessing**: CT scan normalization, lung ROI extraction, and mask generation
 2. **Segmentation**: Mask R-CNN with Feature Pyramid Network (FPN) for multi-scale detection
-3. **Validation**: K-fold cross-validation with mAP, Dice coefficient, and ROC-AUC metrics
+3. **Validation**: a 5-fold split is prepared (`prepare_data_KFold.py`); training and evaluation use a single split, scored with mAP, Dice and ROC-AUC
 4. **Visualization**: Bounding box and mask overlay on detected nodules
 
 ## Technologies
